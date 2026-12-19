@@ -1,0 +1,267 @@
+<!DOCTYPE html>
+<html lang="mn">
+<head>
+<meta charset="utf-8">
+<title>Сэтгэлийн захидал</title>
+<meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
+<style>
+:root{--bg:#fcf3ea;--card:#fffdf8;--ink:#2e2433;--mut:#7a6c82;--acc:#d9647a;--line:#ecdccf;box-sizing:border-box;padding-top:env(safe-area-inset-top,0px);padding-bottom:env(safe-area-inset-bottom,0px)}
+@media (prefers-color-scheme:dark){:root:not([data-theme="light"]){--bg:#1e1a22;--card:#2a252f;--ink:#f3ece6;--mut:#b2a6ba;--acc:#ee7f93;--line:#3d3644}}
+html{scroll-padding-top:env(safe-area-inset-top,0px)}
+body{margin:0;background:var(--bg);color:var(--ink);font-family:system-ui,-apple-system,"Segoe UI",sans-serif;line-height:1.5}
+main{max-width:440px;margin:0 auto;padding:20px 16px 40px}
+h1{font-size:1.6rem;margin:8px 0 4px}
+p.sub{color:var(--mut);margin:0 0 14px}
+label{display:block;font-weight:700;margin:16px 0 6px}
+input,textarea,select{width:100%;box-sizing:border-box;padding:12px;border:1px solid var(--line);border-radius:12px;background:var(--card);color:var(--ink);font:inherit}
+textarea{min-height:120px;resize:vertical}
+.cnt{text-align:right;color:var(--mut);font-size:.85rem}
+.chips{display:grid;grid-template-columns:1fr 1fr;gap:10px}
+.chips button{margin:0;padding:10px;border:2px solid var(--line);background:var(--card);color:var(--ink);border-radius:14px;font-weight:600;text-align:left;display:flex;align-items:center;gap:8px;cursor:pointer}
+.chips button.on{border-color:var(--acc)}
+.dot{width:20px;height:20px;border-radius:50%;flex:none}
+#go{width:100%;margin-top:18px;padding:14px;border:0;border-radius:14px;background:var(--acc);color:#fff;font:inherit;font-weight:700;cursor:pointer}
+#out{display:none;margin-top:26px}
+#card{--paper:#f3c9d2;--flap:#e7aebb;--pocket:#efbac7;--seal:#c0392b;--txt:#7a2f40;position:relative}
+#card[data-t=s]{--paper:#fbfaf6;--flap:#eee9df;--pocket:#f4f1ea;--seal:#b8aa95;--txt:#6b6256}
+#card[data-t=h]{--paper:#7a2434;--flap:#5e1b28;--pocket:#6c2030;--seal:#c9a24a;--txt:#f5dfc0}
+#card[data-t=n]{--paper:#1e2a5c;--flap:#17214a;--pocket:#1a2552;--seal:#c9a24a;--txt:#e8dcc0}
+#card[data-t=b]{--paper:#f9d98a;--flap:#f2c45e;--pocket:#f6cf74;--seal:#e0703a;--txt:#7a4a12}
+#card[data-t=c]{--paper:#1f6f78;--flap:#17565e;--pocket:#1b6169;--seal:#d4af37;--txt:#f6ecd0}
+#card[data-t=g]{--paper:#d9cdf0;--flap:#c3b3e6;--pocket:#cfc1ec;--seal:#8a6fc9;--txt:#4b3a78}
+#card[data-t=t]{--paper:#2f5d3a;--flap:#234a2d;--pocket:#285234;--seal:#d9b44a;--txt:#f1e6c4}
+#card[data-t=w]{--paper:#f7c6dc;--flap:#ee9fc4;--pocket:#f2b0cf;--seal:#c2417c;--txt:#7d2250}
+#card[data-t=f]{--paper:#36597a;--flap:#2a4a66;--pocket:#305270;--seal:#c9a24a;--txt:#e8eef5}
+#card[data-t=m]{--paper:#f6d5b8;--flap:#eab98f;--pocket:#f0c7a2;--seal:#b5523b;--txt:#6e3322}
+#card[data-t=d]{--paper:#20262e;--flap:#161b21;--pocket:#1b2128;--seal:#d4af37;--txt:#f0e6c8}
+.rp,.mt{display:none;width:100%;margin-top:10px;padding:12px;border:1px solid var(--line);border-radius:12px;background:var(--card);color:var(--ink);font:inherit;font-weight:600;cursor:pointer}
+#card.open .rp{display:block}
+#card.open.hasmu .mt{display:block}
+@keyframes bob{0%,100%{transform:translateY(0)}50%{transform:translateY(-7px)}}
+@keyframes pulse{0%,100%{transform:translateX(-50%) scale(1)}50%{transform:translateX(-50%) scale(1.14)}}
+@keyframes pop{0%{opacity:0;transform:scale(.8) translateY(24px)}100%{opacity:1;transform:none}}
+@keyframes rain{to{transform:translateY(112vh) rotate(360deg)}}
+@keyframes shake{0%,100%{transform:translateX(0)}25%{transform:translateX(-8px)}75%{transform:translateX(8px)}}
+@keyframes fl{0%{opacity:1;transform:translate(0,0) scale(.6)}100%{opacity:0;transform:translate(var(--dx),-190px) rotate(var(--r)) scale(1.3)}}
+#card:not(.open) .envw{animation:bob 2.4s ease-in-out infinite}
+#card:not(.open) .seal{animation:pulse 1.4s ease-in-out infinite}
+#card.pop{animation:pop .7s ease-out}
+#card .envw.sh{animation:shake .4s}
+.rain{position:fixed;top:-40px;font-size:22px;pointer-events:none;z-index:50;animation:rain linear forwards}
+.fx{position:absolute;left:0;right:0;top:0;height:190px;pointer-events:none;z-index:6}
+.fx .p{position:absolute;bottom:30px;font-size:24px;opacity:0;animation:fl 1.9s ease-out forwards}
+.envw{position:relative;height:190px;background:var(--paper);border-radius:14px;box-shadow:0 8px 22px rgba(0,0,0,.18);cursor:pointer;-webkit-tap-highlight-color:transparent}
+.pocket{position:absolute;inset:0;background:var(--pocket);border-radius:14px;clip-path:polygon(0 0,50% 58%,100% 0,100% 100%,0 100%);z-index:1}
+.flap{position:absolute;left:0;right:0;top:0;height:58%;background:var(--flap);clip-path:polygon(0 0,100% 0,50% 100%);transform-origin:top;transition:transform .7s,opacity .3s .4s;z-index:3;border-radius:14px 14px 0 0}
+.seal{position:absolute;left:50%;top:calc(58% - 22px);transform:translateX(-50%);width:44px;height:44px;border-radius:50%;background:var(--seal);color:#fff;display:grid;place-items:center;font-size:1.2rem;box-shadow:0 2px 6px rgba(0,0,0,.3),inset 0 0 0 3px rgba(255,255,255,.18);z-index:4;transition:opacity .3s}
+.to{position:absolute;left:12px;right:12px;bottom:12px;text-align:center;font-weight:700;color:var(--txt);z-index:2;word-break:break-word;max-height:48px;overflow:hidden}
+.tap{text-align:center;color:var(--mut);font-size:.9rem;margin:10px 0 0}
+#card.open .flap{transform:rotateX(180deg);opacity:0}
+#card.open .seal{opacity:0}
+#card.open .tap{display:none}
+.letter{max-height:0;overflow:hidden;opacity:0;transition:max-height .8s ease,opacity .6s ease .2s,margin .6s;margin-top:0}
+#card.open .letter{max-height:1400px;opacity:1;margin-top:16px}
+.paper{background:#fffdf8;color:#2e2433;border-radius:14px;padding:20px 18px;box-shadow:0 4px 14px rgba(0,0,0,.12);font-family:Georgia,"Times New Roman",serif;white-space:pre-wrap;word-break:break-word}
+.qrbox{text-align:center;margin-top:20px}
+#qr{display:block;max-width:420px;margin:0 auto}
+.hint{color:var(--mut);font-size:.9rem;margin:10px 0 0}
+.top{display:flex;justify-content:space-between;align-items:center}
+#mb{width:44px;height:44px;border:1px solid var(--line);background:var(--card);color:var(--ink);border-radius:12px;font-size:1.3rem;cursor:pointer}
+.menu{display:none;margin:8px 0 0;background:var(--card);border:1px solid var(--line);border-radius:14px;overflow:hidden}
+.menu.on{display:block}
+.menu button{display:block;width:100%;padding:14px 16px;border:0;border-bottom:1px solid var(--line);background:none;color:var(--ink);font:inherit;text-align:left;cursor:pointer}
+.menu button:last-child{border:0}
+</style>
+</head>
+<body>
+<main>
+<div class="top"><b>✉️ Дугтуй</b><button id="mb" type="button" aria-label="Цэс">☰</button></div>
+<nav class="menu" id="menu">
+<button type="button" data-g="chips">🎨 Загвар сонгох</button>
+<button type="button" data-g="to">✍️ Хэнд, сэтгэлийн захидал бичих</button>
+<button type="button" data-g="smp">💌 Бэлэн үгс</button>
+<button type="button" data-g="out">📱 Дугтуй, QR код</button>
+</nav>
+<h1>✉️ Сэтгэлийн захидал</h1>
+<p class="sub">Загвараа сонгоод, сэтгэлийн үгээ бич. Дугтуйтай, QR кодтой захидал гарна.</p>
+<label>Загвар</label>
+<div class="chips" id="chips">
+<button type="button" data-t="v" class="on"><span class="dot" style="background:#e7aebb"></span>Валентин</button>
+<button type="button" data-t="s"><span class="dot" style="background:#d8d0c0"></span>Энгийн</button>
+<button type="button" data-t="h"><span class="dot" style="background:#7a2434"></span>Хайртай шүү</button>
+<button type="button" data-t="n"><span class="dot" style="background:#1e2a5c"></span>Шинэ жил</button>
+<button type="button" data-t="b"><span class="dot" style="background:#f2c45e"></span>Төрсөн өдөр</button>
+<button type="button" data-t="c"><span class="dot" style="background:#1f6f78"></span>Цагаан сар</button>
+<button type="button" data-t="g"><span class="dot" style="background:#c3b3e6"></span>Талархал</button>
+<button type="button" data-t="t"><span class="dot" style="background:#2f5d3a"></span>Багшийн баяр</button>
+<button type="button" data-t="w"><span class="dot" style="background:#ee9fc4"></span>Эмэгтэйчүүд</button>
+<button type="button" data-t="f"><span class="dot" style="background:#36597a"></span>Аавын баяр</button>
+<button type="button" data-t="m"><span class="dot" style="background:#eab98f"></span>Эхийн баяр</button>
+<button type="button" data-t="d"><span class="dot" style="background:#20262e"></span>Төгсөлт</button>
+</div>
+<label for="to">Хэнд</label>
+<textarea id="to" maxlength="300" style="min-height:70px" placeholder="Жишээ: Болдод"></textarea>
+<label for="msg">Сэтгэлийн захидал</label>
+<div style="color:var(--mut);font-weight:600;margin:0 0 8px">Бэлэн үгс <span style="font-weight:400">(сонгоод өөрт тааруулан засна уу)</span></div>
+<div class="chips" id="smp" style="margin-bottom:10px">
+<button type="button" data-i="0" style="font-size:.85rem;justify-content:center">💌 Үерхэх санал</button>
+<button type="button" data-i="1" style="font-size:.85rem;justify-content:center">❤️ Хайрын захидал</button>
+<button type="button" data-i="2" style="font-size:.85rem;justify-content:center">🕊️ Уучлал</button>
+<button type="button" data-i="3" style="font-size:.85rem;justify-content:center">🥰 Хайртай хүндээ</button>
+<button type="button" data-i="4" style="font-size:.85rem;justify-content:center">🌷 Ээждээ</button>
+<button type="button" data-i="5" style="font-size:.85rem;justify-content:center">🌳 Аавдаа</button>
+<button type="button" data-i="6" style="font-size:.85rem;justify-content:center">🧶 Эмээдээ</button>
+<button type="button" data-i="7" style="font-size:.85rem;justify-content:center">🤝 Найздаа</button>
+<button type="button" data-i="8" style="font-size:.85rem;justify-content:center">📚 Багшдаа</button>
+<button type="button" data-i="9" style="font-size:.85rem;justify-content:center">🎂 Төрсөн өдөр</button>
+<button type="button" data-i="10" style="font-size:.85rem;justify-content:center">🎓 Төгсөлт</button>
+</div>
+<textarea id="msg" maxlength="400" placeholder="Төрсөн өдрийн мэнд хүргэе! ..."></textarea>
+<div class="cnt"><span id="n">0</span>/400</div>
+<label for="ph">Зураг <span style="font-weight:400;color:var(--mut)">(заавал биш)</span></label>
+<input id="ph" type="file" accept="image/*">
+<label for="dt">Нээгдэх өдөр <span style="font-weight:400;color:var(--mut)">(заавал биш)</span></label>
+<input id="dt" type="date">
+<label for="mu">Хөгжим</label>
+<select id="mu"><option value="">Хөгжимгүй</option><option value="a">Зөөлөн (хөгжмийн хайрцаг)</option><option value="b">Баярын</option><option value="c">Хайрын</option></select>
+<label for="lk">QR-аар нээх холбоос <span style="font-weight:400;color:var(--mut)">(заавал биш)</span></label>
+<input id="lk" type="url" inputmode="url" placeholder="Хоосон орхивол захидлын холбоос автоматаар үүснэ">
+<button id="go" type="button">Дугтуй бэлдэх</button>
+<section id="out">
+<div id="card" data-t="v"><div class="fx" id="fx"></div>
+<div class="envw" id="env"><div class="pocket"></div><div class="flap"></div><div class="seal" id="sealc">♥</div><div class="to" id="toTxt"></div></div>
+<p class="tap">Дугтуйг товшиж нээгээрэй</p>
+<div class="letter"><div class="paper" id="paper"></div></div>
+<button type="button" class="rp" id="rp">🔁 Дахин тоглуулах</button>
+<button type="button" class="mt" id="mt">🔇 Хөгжим унтраах</button>
+</div>
+<div class="qrbox"><div id="qr"></div>
+<p class="hint">Скан хийж захидлыг уншина уу.<br>QR дээр удаан дарж зургаар хадгалаарай.</p></div>
+</section>
+</main>
+<script src="https://cdnjs.cloudflare.com/ajax/libs/qrcode-generator/1.4.4/qrcode.min.js"></script>
+<script>
+const $=id=>document.getElementById(id);
+let t="v",FT="",TN=null,TI=null,LOCK="";
+const todayS=()=>new Date().toLocaleDateString("en-CA"),lockedNow=()=>LOCK&&LOCK>todayS();
+$("msg").addEventListener("input",()=>{$("n").textContent=$("msg").value.length});
+const S=[
+"Чамтай уулзсанаас хойш өдөр бүр илүү онцгой санагддаг болсон. Чиний инээмсэглэл миний өдрийг гэрэлтүүлдэг. Би чамд сэтгэлтэй байна. Надтай үерхэх үү?",
+"Хайртдаа. Чи миний амьдралд ирснээс хойш бүх зүйл гэрэл гэгээтэй болсон. Чамайг хайрлах нь миний хамгийн сайхан мэдрэмж. Баярлалаа, миний хайр.",
+"Намайг уучлаарай. Би буруу зүйл хийснээ ойлгож байна. Чамайг маш их хүндэлдэг, хайрладаг. Надад дахин боломж өгөөч.",
+"Хайрт минь, чамтай хамт өнгөрүүлж буй өдөр бүр миний хамгийн сайхан өдөр. Чи миний баяр баясгалан, миний тайван орон. Өнөөдөр, маргааш, үргэлж чамтай хамт байхыг хүсэж байна. Би чамд маш их хайртай.",
+"Ээжээ, намайг төрүүлж, өсгөж хүмүүжүүлсэн танд сэтгэлийн гүнээс баярлалаа. Таны тэвчээр, халуун дулаан сэтгэл надад үргэлж хүч өгдөг. Та миний хамгийн ойрын, хамгийн хайртай хүн. Эрүүл энх, үргэлж инээмсэглэж яваарай.",
+"Аавдаа. Та миний хамгийн том тулгуур, үлгэр дууриалал. Зөв зүйтэй амьдрахыг надад заасан таны үг, үйлдэл надад үргэлж зам заадаг. Эрүүл энх, аз жаргалтай байгаарай, аав аа.",
+"Эмээ, таны хайр, зөвлөгөө, амттай хоол миний хамгийн сайхан дурсамж. Урт удаан наслаж, эрүүл энх яваарай, эмээ минь.",
+"Найздаа. Чамтай хамт өнгөрүүлсэн бүх агшин миний хувьд үнэтэй. Баяр, зовлонд минь үргэлж дэргэд байдаг чамдаа баярлалаа.",
+"Эрхэм багшдаа. Танаас авсан мэдлэг, зөвлөгөө миний амьдралд үргэлж хэрэг болдог. Таны ажилд амжилт, гэр бүлд тань аз жаргал хүсье.",
+"Төрсөн өдрийн мэнд хүргэе! Шинэ нас чамд эрүүл мэнд, аз жаргал, олон сайхан мөч авчрах болтугай. Жаргалтай өдөр өнгөрүүлээрэй!",
+"Төгсөлтийн баярын мэнд хүргэе! Олон жилийн хичээл зүтгэл чинь үр дүнгээ өглөө. Өөртөө итгэж, мөрөөдлөө хөөж яваарай!"
+];
+document.querySelectorAll("#smp button").forEach(b=>b.addEventListener("click",()=>{$("msg").value=S[b.dataset.i];$("n").textContent=$("msg").value.length;}));
+const SY={n:"★",b:"✿",c:"✦",w:"✿",f:"★",d:"★"};
+const AC={v:"#d9647a",s:"#9a8b73",h:"#8f2a3d",n:"#2c3f8f",b:"#e0883a",c:"#1f6f78",g:"#8a6fc9",t:"#2f6b40",w:"#c2417c",f:"#36597a",m:"#b5523b",d:"#4a5563"};
+const CF={v:["❤️","💕"],s:["💌","✨"],h:["❤️","🌹"],n:["✨","🎆","🎉"],b:["🎈","🎉","🎂"],c:["✨","🌟","🪙"],g:["🌸","💐"],t:["📚","✏️","🍎"],w:["🌷","🌸","💐"],f:["🌳","⭐","🏅"],m:["🌷","💗","🌼"],d:["🎓","🎉","⭐"]};
+const TU={
+  a:{s:[523.25,587.33,659.25,783.99,880,1046.5],p:[0,2,4,2,3,4,5,4,3,2,1,0],ms:430,w:"sine"},
+  b:{s:[523.25,587.33,659.25,783.99,880,1046.5],p:[0,2,4,5,4,2,3,5,4,2,0,2,4,5,4,3],ms:250,w:"triangle"},
+  c:{s:[440,523.25,587.33,659.25,783.99,880],p:[0,2,3,2,1,3,4,3,2,1,0,1],ms:480,w:"sine"}
+};
+let AX=null,MI=null,MP=false;
+function stopMusic(){clearInterval(MI);MI=null;MP=false;$("mt").textContent="🎵 Хөгжим асаах";}
+function startMusic(){stopMusic();const u=TU[$("mu").value];if(!u)return;
+  try{AX=AX||new (window.AudioContext||window.webkitAudioContext)();AX.resume();}catch(e){return}
+  let i=0;MP=true;$("mt").textContent="🔇 Хөгжим унтраах";
+  const note=()=>{const o=AX.createOscillator(),g=AX.createGain(),n=AX.currentTime,d=u.ms/1000;
+    o.type=u.w;o.frequency.value=u.s[u.p[i%u.p.length]];i++;
+    g.gain.setValueAtTime(0,n);g.gain.linearRampToValueAtTime(.16,n+.02);g.gain.exponentialRampToValueAtTime(.001,n+d*1.8);
+    o.connect(g);g.connect(AX.destination);o.start(n);o.stop(n+d*1.9);};
+  note();MI=setInterval(note,u.ms);}
+$("mt").addEventListener("click",()=>{if(MP)stopMusic();else startMusic();});
+function typeIt(){clearInterval(TI);if(!TN||matchMedia("(prefers-reduced-motion:reduce)").matches)return;let i=0;TN.data="";
+  TI=setInterval(()=>{i+=3;TN.data=FT.slice(0,i);if(i>=FT.length){TN.data=FT;clearInterval(TI);}},25);}
+function rain(){if(matchMedia("(prefers-reduced-motion:reduce)").matches)return;const a=CF[t]||CF.v;
+  for(let i=0;i<24;i++){const s=document.createElement("span");s.className="rain";s.textContent=a[i%a.length];s.style.left=(Math.random()*95)+"vw";const d=3+Math.random()*2;s.style.animationDuration=d+"s";s.style.animationDelay=(Math.random()*1.2)+"s";document.body.appendChild(s);setTimeout(()=>s.remove(),(d+2.5)*1000);}}
+function burst(){const fx=$("fx");fx.innerHTML="";const a=CF[t]||CF.v;
+  for(let i=0;i<22;i++){const s=document.createElement("span");s.className="p";s.textContent=a[i%a.length];
+    s.style.left=(25+Math.random()*50)+"%";s.style.animationDelay=(Math.random()*.5)+"s";
+    s.style.setProperty("--dx",(Math.random()*200-100)+"px");s.style.setProperty("--r",(Math.random()*60-30)+"deg");fx.appendChild(s);}
+  setTimeout(()=>{fx.innerHTML=""},2800);}
+function setT(v){t=v;$("card").dataset.t=v;$("sealc").textContent=SY[v]||"♥";document.documentElement.style.setProperty("--acc",AC[v]);
+  document.querySelectorAll("#chips button").forEach(b=>b.classList.toggle("on",b.dataset.t===v));}
+document.querySelectorAll("#chips button").forEach(b=>b.addEventListener("click",()=>setT(b.dataset.t)));
+$("env").addEventListener("click",()=>{const c=$("card");
+  if(!c.classList.contains("open")&&lockedNow()){const e=$("env");e.classList.remove("sh");void e.offsetWidth;e.classList.add("sh");return}
+  const o=c.classList.toggle("open");if(o){burst();typeIt();startMusic();}else stopMusic();});
+$("rp").addEventListener("click",()=>{const c=$("card");clearInterval(TI);stopMusic();c.classList.remove("open");
+  setTimeout(()=>{c.classList.add("open");burst();typeIt();startMusic();},900);});
+$("mb").addEventListener("click",()=>$("menu").classList.toggle("on"));
+document.querySelectorAll("#menu button").forEach(b=>b.addEventListener("click",()=>{
+  $("menu").classList.remove("on");
+  let id=b.dataset.g;if(id==="out"&&$("out").style.display!=="block")id="go";
+  $(id).scrollIntoView({behavior:"smooth",block:"center"});
+}));
+function heartQR(q){
+  const N=q.getModuleCount(),W=500,c=document.createElement("canvas");c.width=W;c.height=W;c.style.width="100%";c.style.display="block";
+  const x=c.getContext("2d"),ac=getComputedStyle(document.documentElement).getPropertyValue("--acc").trim()||"#d9647a",dk="#2e2433";
+  const rr=(a,b,w,h,r)=>{x.beginPath();x.moveTo(a+r,b);x.arcTo(a+w,b,a+w,b+h,r);x.arcTo(a+w,b+h,a,b+h,r);x.arcTo(a,b+h,a,b,r);x.arcTo(a,b,a+w,b,r);x.closePath();x.fill();};
+  x.fillStyle=ac;x.beginPath();x.moveTo(250,480);x.bezierCurveTo(-61,311,47,27,250,149);x.bezierCurveTo(453,27,561,311,250,480);x.fill();
+  const px=85,py=105,S=330,pad=18,m=(S-2*pad)/N,ox=px+pad,oy=py+pad;
+  x.fillStyle="#fff";rr(px,py,S,S,22);
+  const isF=(r,k)=>(r<7&&k<7)||(r<7&&k>=N-7)||(r>=N-7&&k<7);
+  x.fillStyle=dk;
+  for(let r=0;r<N;r++)for(let k=0;k<N;k++)if(!isF(r,k)&&q.isDark(r,k))rr(ox+k*m,oy+r*m,m,m,m*.35);
+  [[0,0],[0,N-7],[N-7,0]].forEach(([r,k])=>{const a=ox+k*m,b=oy+r*m;
+    x.fillStyle=dk;rr(a,b,7*m,7*m,2*m);x.fillStyle="#fff";rr(a+m,b+m,5*m,5*m,1.4*m);x.fillStyle=dk;rr(a+2*m,b+2*m,3*m,3*m,.9*m);});
+  x.fillStyle="#fff";x.beginPath();x.arc(px+S/2,py+S/2,21,0,7);x.fill();
+  x.fillStyle=ac;x.font="24px system-ui,sans-serif";x.textAlign="center";x.textBaseline="middle";x.fillText("♥",px+S/2,py+S/2+1);
+  return c;
+}
+function buildShareUrl(to,msg,dt,mu){
+  const u=new URL(location.href.split("?")[0]);
+  u.searchParams.set("t",t);
+  if(to)u.searchParams.set("to",to);
+  if(msg)u.searchParams.set("msg",msg);
+  if(dt)u.searchParams.set("dt",dt);
+  if(mu)u.searchParams.set("mu",mu);
+  return u.toString();
+}
+function renderLetter(autoOpen){
+  const to=$("to").value.trim(),msg=$("msg").value.trim();
+  if(!msg){$("msg").focus();return}
+  let lnk=$("lk").value.trim();
+  if(lnk&&!lnk.toLowerCase().startsWith("http"))lnk="https://"+lnk;
+  const qrData=lnk||buildShareUrl(to,msg,$("dt").value,$("mu").value);
+  const box=$("qr");box.innerHTML="";
+  try{
+    qrcode.stringToBytes=qrcode.stringToBytesFuncs["UTF-8"];
+    const q=qrcode(0,"Q");q.addData(qrData);q.make();
+    const cv=heartQR(q),im=new Image();im.alt="QR";im.src=cv.toDataURL("image/png");
+    im.style.cssText="width:100%;display:block;-webkit-touch-callout:default;-webkit-user-select:auto;user-select:auto";
+    box.appendChild(im);
+  }catch(e){box.textContent="Текст хэтэрхий урт байна. Богиносгоно уу.";}
+  $("toTxt").textContent=to?"Хэнд: "+to:"";
+  const P=$("paper");P.textContent="";
+  const f=$("ph").files[0];
+  if(f){const im=document.createElement("img");im.src=URL.createObjectURL(f);im.style.cssText="display:block;width:100%;max-height:320px;object-fit:cover;border-radius:10px;margin-bottom:14px";P.appendChild(im);}
+  FT=(to?to+"\n\n":"")+msg;TN=document.createTextNode(FT);P.appendChild(TN);
+  $("card").classList.remove("open");stopMusic();LOCK=$("dt").value;$("card").classList.toggle("hasmu",!!$("mu").value);
+  const lk=lockedNow();document.querySelector(".tap").textContent=lk?"🔒 "+LOCK+" өдөр нээгдэнэ":"Дугтуйг товшиж нээгээрэй";$("sealc").textContent=lk?"🔒":(SY[t]||"♥");
+  $("out").style.display="block";$("card").classList.remove("pop");void $("card").offsetWidth;$("card").classList.add("pop");rain();
+  if(autoOpen&&!lk){$("card").classList.add("open");burst();typeIt();startMusic();}
+  $("out").scrollIntoView({behavior:"smooth"});
+}
+$("go").addEventListener("click",()=>renderLetter(false));
+(function initFromQuery(){
+  const p=new URLSearchParams(location.search);
+  const qt=p.get("t"),qto=p.get("to"),qmsg=p.get("msg"),qdt=p.get("dt"),qmu=p.get("mu");
+  if(qt&&AC[qt])setT(qt);
+  if(qto)$("to").value=qto;
+  if(qmsg){$("msg").value=qmsg;$("n").textContent=qmsg.length;}
+  if(qdt)$("dt").value=qdt;
+  if(qmu)$("mu").value=qmu;
+  if(qmsg)renderLetter(false);
+})();
+</script>
+</body>
+</html>
